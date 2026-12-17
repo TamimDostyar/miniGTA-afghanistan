@@ -2,7 +2,7 @@
 
 | Input | Action |
 |---|---|
-| W A S D | Walk relative to the camera. In a car, W accelerates, S brakes then reverses, A and D steer. |
+| W A S D | W and S move forward and backward. A and D turn the character and camera together. In a car, W accelerates, S brakes then reverses, A and D steer. |
 | Left drag | Rotate the camera. Double click for mouse lock where available. |
 | Shift / Space | Sprint / jump. Space is the handbrake in a car. |
 | E | Use the indicated action, including greeting a pedestrian or collecting a passenger. Come to a stop for fares. |

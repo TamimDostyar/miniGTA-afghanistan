@@ -8,17 +8,19 @@ src/actors.ts builds articulated people and vehicles. src/population.ts advances
 
 The Blender MCP export ran authoring code in tools/blender/naan.py in a separate Kabul Bakery scene. To regenerate with Blender, assign root to the absolute project folder in Blender Python, then run the script with that variable in scope. It adds a fresh scene and writes public/models/naan.glb. The original afg-gta.blend was left on disk as provided. The browser uses the exported GLB and needs no Blender installation.
 
+## Street interaction
+
+src/contacts.ts resolves oriented rectangles for vehicles, momentum transfer, spin, driver stops, pedestrian contact and attention. src/carts.ts starts Rapier on the first spill, with a fixed step, a street floor, curb volumes, walls, vehicle proxies and separate load bodies. Scene units are metres. The 6 m/s fatal threshold and eight seconds of attention are gameplay settings. Bumps require separation before another contact. Fallen people, spills and temporary reactions reset on loading a session.
+
 ## Voices
 
-Place permitted MP3 or Ogg clips under public/audio. Update public/audio/voices.json with paths relative to that folder. For example, after supplying the files, set the blocked array to ["blocked-01.mp3", "blocked-02.mp3"]. Keep missing categories as empty arrays.
+Run sh tools/audio.sh with ffmpeg available to regenerate the local clips. The four original recordings are in tools/recordings. The production postbuild removes identical raw memo copies from dist and includes the credit register. The web release contains the edited voices. Clips in each populated public/audio/voices.json slot are decoded on game start and selected randomly per event.
 
-* greeting plays when the player greets a person
-* blocked is a nearby pedestrian reaction with a cooldown
-* bump reacts to a vehicle making contact
-* vendor plays on opening a shop
-* passenger plays on pickup
-
-src/audio.ts selects a random clip in the category with a dedicated voice volume. Currently these are shared pools with no speaker matching or lip sync. Keep permissions and credits in ASSET_LICENSES.md. Rebuild after changing files.
+* greeting plays after 1.16 seconds looking toward a pedestrian within 3.35 m, or on manual greeting
+* bump plays at a man's first contact
+* twice plays on a second contact with the same person within seven seconds
+* taxi plays near the waiting taxi with a 39 second cooldown
+* vendor and passenger are unfilled. Market chatter comes from the separate location loop.
 
 ## Saves and balancing
 

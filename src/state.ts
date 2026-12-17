@@ -86,7 +86,8 @@ export function read(): Save | null {
 }
 export const settings = { quality: 2, sensitivity: 1, fov: 62 };
 export const controls = [
-  ["W A S D", "Move or drive"],
+  ["W / S", "Forward / reverse"],
+  ["A / D", "Turn with camera / steer"],
   ["Mouse drag", "Look around"],
   ["Shift / Space", "Sprint / jump or handbrake"],
   ["E / F", "Interact / enter or exit"],

@@ -6,7 +6,9 @@
     "test": "node tests/play.mjs",
     "dev": "vite",
     "build": "tsc --noEmit && vite build --base=./",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "postbuild": "node tools/package.mjs",
+    "contacts": "node tests/contacts.mjs"
   },
   "keywords": [],
   "author": "",

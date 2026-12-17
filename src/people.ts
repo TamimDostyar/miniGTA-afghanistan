@@ -1,3 +1,4 @@
+import { shoppingBag } from "./bag";
 import * as T from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { group, moving, clamp, mats, part, cam, dist, contact } from "./core";
@@ -149,8 +150,7 @@ export function human(i: number, x: number, z: number, driver = false) {
   }
   pivot.updateMatrixWorld(true);
   const skeleton = new T.Skeleton(bones);
-  const bag = group(bones[7], 0.052, -0.398, -0.048);
-  part(bag, 0, -0.133, 0, 0.202, 0.27, 0.259, "#b69155", "coat");
+  const bag = shoppingBag(bones[7]);
   bag.visible = !driver && i % 7 === 3;
   const garments = new Map<string, T.SkinnedMesh>();
   let outfit = i % hues.length;
@@ -321,6 +321,31 @@ export function human(i: number, x: number, z: number, driver = false) {
       bones[5 + j * 2].rotation.x =
         greet && j ? 1.24 : sit ? 0.46 : 0.081 + v * 0.058 * blend;
     }
+    bag.rotation.x =
+      -bones[6].rotation.x -
+      bones[7].rotation.x +
+      0.12 * blend * Math.cos(phase);
+    bag.rotation.z = -0.12;
   }
-  return { root, bag, dress, animate };
+  function push() {
+    for (let a of [4, 6]) {
+      bones[a].rotation.x = 0.61;
+      bones[a + 1].rotation.x = 0.59;
+    }
+    bones[1].rotation.x = -0.12;
+  }
+  function fall(t: number) {
+    let k = Math.min(1, t / 0.61);
+    shade.visible = false;
+    root.rotation.order = "YXZ";
+    root.rotation.x = 1.54 * k * k;
+    root.position.y = 0.158 * k;
+    bones[1].rotation.x = -0.19 * k;
+    bones[2].rotation.y = 0.86 * k;
+    bones[8].rotation.x = 0.34 * k;
+    bones[9].rotation.x = -0.6 * k;
+    bones[4].rotation.z = -0.98 * k;
+    bones[6].rotation.z = 0.51 * k;
+  }
+  return { root, bag, dress, animate, female, push, fall };
 }

@@ -1,3 +1,6 @@
+import { streetPhysics, tip, walkClear } from "./contacts";
+import { initPhysics, carts, pushcart } from "./carts";
+import { events, sample } from "./audio";
 import { marketAssets } from "./market";
 import { loadPeople } from "./people";
 import * as T from "three";
@@ -32,7 +35,7 @@ import {
   cross,
 } from "./world";
 import { human, vehicle, seatedDriver } from "./actors";
-import { people, traffic, populate } from "./population";
+import { people, traffic } from "./population";
 import { settings, read, fresh, food, controls, type Save } from "./state";
 import { unlock, levels, tone, voice, sound } from "./audio";
 import { map } from "./map";
@@ -51,10 +54,12 @@ function notify(msg: string) {
 }
 async function init() {
   await load();
-  await Promise.all([loadPeople(), marketAssets()]);
+  await Promise.all([initPhysics(), loadPeople(), marketAssets()]);
   start();
   expand();
   polish();
+  pushcart(6.75, -22, 18);
+  pushcart(-6.88, 22, 27);
   batch();
   const hero = human(0, -7, 0),
     cars = [
@@ -63,6 +68,7 @@ async function init() {
     ];
   for (let car of cars)
     (scene.attach(car.light), scene.attach(car.light.target));
+  const physics = streetPhysics(cars);
   const drivers = cars.map((c) => seatedDriver(c.body));
   traffic.forEach((c) => seatedDriver(c.body));
   const rider = human(101, 0, 0);
@@ -82,7 +88,6 @@ async function init() {
     zoom = 62,
     manual = -1,
     greet = 0,
-    react = 0,
     orbit = 0,
     day = 1,
     scale = 1,
@@ -152,6 +157,7 @@ async function init() {
   place();
   function begin(data: Save) {
     s = data;
+    physics.reset();
     begun = true;
     v = vy = steer = 0;
     velocity.setScalar(0);
@@ -541,16 +547,18 @@ async function init() {
         (p.x < -10.6 && p.x > -18.9 && Math.abs(p.z + 1) < 3.3)
       )
         return ["Bakery", () => shop(0)];
-      if (dist(p, { x: -9, z: -6 }) < 3.8) return ["Fruit cart", () => shop(1)];
+      if (!carts[1].spilled && dist(p, { x: -9, z: -6 }) < 3.8)
+        return ["Fruit cart", () => shop(1)];
       if (near(2, 8)) return ["Tea garden", () => shop(2)];
       if (near(3, 7.38)) return ["Home", home];
       if (dist(p, { x: -9, z: -29 }) < 4) return ["Restaurant", () => shop(3)];
-      let n = people.find((n) => dist(n.root.position, p) < 2.8);
+      let n = people.find((n) => !n.dead && dist(n.root.position, p) < 2.8);
       if (n)
         return [
           "Greet",
           () => {
-            voice("greeting");
+            voice("greeting", n.root.position);
+            n.greeted = 22;
             greet = 1.3;
             n.react = 1.5;
             n.pause = 2;
@@ -615,7 +623,7 @@ async function init() {
       hero.root.position.copy(exit);
       s.drive = -1;
     }
-    tone(129, 0.21, 0.38, 37);
+    sample(s.drive < 0 ? "door" : "ignition");
     v = vy = steer = 0;
     pitch = 0.17;
     first = false;
@@ -739,8 +747,7 @@ async function init() {
         break;
       case "KeyH":
         if (s.drive >= 0) {
-          tone(382, 0.57, 0.38);
-          tone(475, 0.57, 0.22);
+          sample("horn");
         }
         break;
       case "KeyR":
@@ -796,25 +803,28 @@ async function init() {
       autosave = 0;
     }
     greet -= dt;
-    react -= dt;
+
     orbit -= dt;
     if (sit) return;
     if (s.drive < 0) {
       const speed =
         keys.has("ShiftLeft") || keys.has("ShiftRight") ? 5.9 : 2.12;
-      let dir = new T.Vector3(side, 0, -f)
+      a = s.a -= side * dt * 2.13;
+      let dir = new T.Vector3(0, 0, -f)
         .normalize()
         .applyAxisAngle(new T.Vector3(0, 1, 0), a);
       velocity.lerp(dir.multiplyScalar(speed), 0.17);
       v = velocity.length();
-      if (v > 0.12) {
-        let angle = Math.atan2(-velocity.x, -velocity.z) - obj.rotation.y;
-        obj.rotation.y += Math.atan2(Math.sin(angle), Math.cos(angle)) * 0.213;
-      }
+      obj.rotation.y = a;
       let x = p.x + velocity.x * dt,
         z = p.z + velocity.z * dt;
-      if (valid(x, p.z)) p.x = x;
-      if (valid(p.x, z)) p.z = z;
+      if (v > 4 && tip(x, z, 0.31, velocity.x / v, velocity.z / v, v))
+        velocity.multiplyScalar(0.16);
+      if (valid(x, p.z) && walkClear(p, x, p.z, elapsed)) p.x = x;
+      else velocity.x = 0;
+      if (valid(p.x, z) && walkClear(p, p.x, z, elapsed)) p.z = z;
+      else velocity.z = 0;
+      v = velocity.length();
       vy -= dt * 13;
       p.y += vy * dt;
       let floor = ground(p.x, p.z) + 0.067;
@@ -857,25 +867,22 @@ async function init() {
       for (let u of [-1.32, 0, 1.32]) {
         let X = x + Math.sin(angle) * u,
           Z = z + Math.cos(angle) * u;
-        if (!valid(X, Z, 0.89, s.drive)) ok = false;
-        let n = people.find(
-          (n) => dist(n.root.position, { x: X, z: Z }) < 1.04,
-        );
         if (
-          n &&
-          dist(n.root.position, { x: X, z: Z }) <
-            dist(n.root.position, {
-              x: p.x + Math.sin(angle) * u,
-              z: p.z + Math.cos(angle) * u,
-            })
-        ) {
+          tip(
+            X,
+            Z,
+            0.89,
+            -Math.sin(heading) * Math.sign(v),
+            -Math.cos(heading) * Math.sign(v),
+            Math.abs(v),
+          )
+        )
+          v *= 0.68;
+        if (
+          blocked(X, Z, 0.89) ||
+          (Math.abs(Z - 96) < 11 && Math.abs(X - 60) < 3)
+        )
           ok = false;
-          n.react = 1.6;
-          if (react <= 0) {
-            voice("bump");
-            react = 3;
-          }
-        }
       }
       if (ok) {
         p.set(x, ground(x, z) + 0.028, z);
@@ -890,18 +897,19 @@ async function init() {
           0.12;
       } else {
         if (Math.abs(v) > 2) {
-          tone(92, 0.36, 0.42, 27);
+          sample("crash", p, 1, 0.72);
           data.health = Math.max(0, data.health - Math.abs(v) * 0.46);
         }
         v *= -0.16;
         heading = obj.rotation.y;
       }
+      if (side) orbit = 0;
       if (orbit <= 0)
         s.a +=
           Math.atan2(
             Math.sin(obj.rotation.y - s.a),
             Math.cos(obj.rotation.y - s.a),
-          ) * (first ? 0.38 : 0.075);
+          ) * (first ? 0.38 : 0.164);
       data.fuel = Math.max(0, data.fuel - Math.abs(v) * dt * 0.016);
     }
   }
@@ -1028,24 +1036,26 @@ async function init() {
         acc += dt;
         while (acc >= 1 / 60) {
           step(1 / 60);
+          let hit = physics.tick(
+            1 / 60,
+            elapsed,
+            pos(),
+            s.drive,
+            v,
+            s.a,
+            day < 0.42,
+            !photo && !sit,
+          );
+          v = hit.v;
+          if (s.drive >= 0) {
+            const car = s.cars[s.drive];
+            car.health = Math.max(0, car.health - hit.damage);
+          }
           acc -= 1 / 60;
         }
       }
       let p = pos(),
         drive = s.drive >= 0;
-      populate(
-        dt,
-        elapsed,
-        p,
-        cars.map((c) => c.root.position),
-        day < 0.42,
-      );
-      let closePerson = people.find((n) => dist(n.root.position, p) < 1.14);
-      if (closePerson && react <= 0 && begun) {
-        voice("blocked");
-        closePerson.react = 1.4;
-        react = 6;
-      }
       hero.root.visible = !drive && (!first || photo);
       hero.bag.visible =
         s.job === "Delivery" || Object.values(s.items).some((n) => n > 0);
@@ -1065,7 +1075,8 @@ async function init() {
       }
       rider.animate(elapsed, dt, 0, s.job === "Passenger");
       cars.forEach((c, i) => {
-        drivers[i].visible = s.drive === i && (!first || photo);
+        drivers[i].visible =
+          (i === 0 && s.drive !== 0) || (s.drive === i && (!first || photo));
         c.update(
           s.drive === i ? v : 0,
           s.drive === i ? steer : 0,
@@ -1112,6 +1123,8 @@ async function init() {
           dist(n.root.position, cam.position) < 1.4
         )
           n.root.visible = false;
+      for (const c of carts)
+        c.root.visible = dist(cam.position, c.root.position) < 52;
       batch(true);
       cull(p.x, p.z);
       renderer.render(scene, cam);
@@ -1145,6 +1158,9 @@ async function init() {
   if (import.meta.env.DEV)
     Object.assign(window, {
       qa: {
+        cars,
+        carts,
+        events,
         state: () => ({
           ...s,
           p: pos().toArray(),

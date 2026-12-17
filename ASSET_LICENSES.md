@@ -12,9 +12,9 @@ All game files are served from the same origin. No downloaded photograph was use
 | node_modules/@fontsource/noto-naskh-arabic/files/ → dist/assets | [Noto Naskh Arabic](https://github.com/notofonts/arabic) bold Arabic subset via Fontsource | The Noto Project Authors | SIL OFL 1.1, bundled as supplied with notice in public/licenses/noto.txt |
 | node_modules/three → dist/assets | [Three.js](https://github.com/mrdoob/three) and GLTFLoader | Three.js authors | MIT, bundled and minified with notice in public/licenses/three.txt |
 | public/models/naan.glb | tools/blender/naan.py | Original project mesh | Generated with Blender, no external attribution |
-| src/actors.ts, src/world.ts, src/audio.ts | Figures, clothing, vehicles, architecture, furnishings, signs, vegetation, music-free soundscape | Original project code | Procedural, no external asset attribution |
+| src/actors.ts, src/world.ts, src/audio.ts | Vehicle body design, architecture, furnishings, signs and synthesized effects | Original project code | Procedural, no external asset attribution |
 
-[Poly Haven asset license](https://polyhaven.com/license) permits redistribution without attribution. Keep the font and library license notices with distributions. Spoken recordings are absent. Confirm recording and redistribution permission from each participant before adding files.
+[Poly Haven asset license](https://polyhaven.com/license) permits redistribution without attribution. Keep the font and library license notices with distributions. See the audio register below.
 
 ## Photographic reference revision
 
@@ -33,3 +33,12 @@ The original credits above refer to the first build. Human geometry, tree and pr
 | [Apple](https://polyhaven.com/a/food_apple_01), [Lime](https://polyhaven.com/a/food_lime_01), [Pomegranate](https://polyhaven.com/a/food_pomegranate_01) | Oliver Harries | Poly Haven glTF sources converted to display meshes under public/models with Blender, then instanced on fruit cart |
 
 [MakeHuman asset licensing](https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.md) and [MPFB core asset FAQ](https://static.makehumancommunity.org/mpfb/faq/build_other_chargen.html) distinguish CC0 data from software. No MakeHuman executable or add-on is shipped. The garments are original Blender meshes. Both public/models/wardrobe.glb and distance.glb contain modified MakeHuman data and original work. The skeletal rig is applied in src/people.ts at runtime.
+
+## Audio and physics
+
+* [WWS Car Prinz NSU horn](https://commons.wikimedia.org/wiki/File:WWS_CarPrinzNSU1200C8211horn.ogg) by Boštjan Troha, Work With Sounds, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Excerpted and normalized for horn.mp3 and impatient.mp3.
+* [Market recorded audio](https://commons.wikimedia.org/wiki/File:Market_recorded_audio.ogg) by Aishatu98, CC0. Four filtered and layered extracts in market.mp3. No Kabul provenance claimed.
+* [Starting a car and driving](https://commons.wikimedia.org/wiki/File:Starting_a_car_and_driving.ogg) by stephan, public domain. Edited and normalized for ignition.mp3, idle.mp3 and door.mp3.
+* [Metal Clanging Noises](https://commons.wikimedia.org/wiki/File:Metal_Clanging_Noises.ogg) by Camshaft64. Source and the trimmed, filtered and normalized crash.mp3 and spill.mp3 adaptations are licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+* Four project-owner recordings, trimmed and normalized to greeting.mp3, bump.mp3, twice.mp3 and taxi.mp3. No independent reuse license granted.
+* Rapier 3D compatibility build by Dimforge, Apache 2.0, notice in licenses/rapier.txt.

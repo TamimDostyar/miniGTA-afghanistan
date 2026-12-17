@@ -1,3 +1,4 @@
+import { carts, moveCart } from "./carts";
 import { vehicle, human } from "./actors";
 import { rand, pick, dist, blocked, clamp, type Point } from "./core";
 import { roads, cross } from "./world";
@@ -19,7 +20,7 @@ export const people = Array.from({ length: 94 }, (_, i) => {
     [x, z] = [
       [-9.95, -6],
       [-10, -0.5],
-      [-8.9, -2.5],
+      [-8.9, -3.1],
       [8, -4],
       [9, -4],
       [97, -66],
@@ -40,6 +41,12 @@ export const people = Array.from({ length: 94 }, (_, i) => {
     x = ((i % 3) - 1) * 5;
   }
   if (i < 40 && x < 0 && z > -3 && z < 8) z -= 12;
+  const jay = [20, 25, 30, 33].indexOf(i);
+  if (jay >= 0) {
+    crossing = true;
+    z = [-25, -15, 14, 25][jay];
+    x = i % 2 ? 6 : -6;
+  }
   if (i === 6) {
     x = -6.21;
     z = -5.45;
@@ -56,6 +63,16 @@ export const people = Array.from({ length: 94 }, (_, i) => {
   if (i === 85 || i === 86) n.root.position.y = -0.27;
   return {
     ...n,
+    jay: jay >= 0,
+    spawn: n.root.position.clone(),
+    dead: false,
+    fallen: 0,
+    watch: null as Point | null,
+    attention: 0,
+    contact: false,
+    lastBump: -100,
+    gaze: 0,
+    greeted: 0,
     crossing,
     dir,
     lo,
@@ -108,11 +125,37 @@ export function populate(
   parked: Point[],
   night: boolean,
 ) {
-  for (let n of people) {
+  for (let [index, n] of people.entries()) {
     const p = n.root.position;
     n.root.visible = dist(p, focus) < 50;
     n.react -= dt;
     n.pause -= dt;
+    n.greeted -= dt;
+    if (n.dead) {
+      if (n.fallen < 0.65) n.fall((n.fallen += dt));
+      continue;
+    }
+    let cart = carts.find((c) => c.porter === index && !c.spilled);
+    if (n.watch && (n.attention -= dt) > 0) {
+      n.root.rotation.y = Math.atan2(p.x - n.watch.x, p.z - n.watch.z);
+      n.animate(t, dt, 0);
+      continue;
+    }
+    n.watch = null;
+    if (cart) {
+      const q = cart.root.position,
+        side = Math.sign(cart.home.z);
+      if (Math.abs(q.z) > 28) n.dir = -side;
+      if (Math.abs(q.z) < 10) n.dir = side;
+      let speed = dist(q, focus) < 1.85 || dist(p, focus) < 0.84 ? 0 : 0.78;
+      moveCart(cart, q.z + n.dir * dt * speed, n.dir);
+      p.set(q.x, 0.055, q.z - n.dir * 1.42);
+      n.root.rotation.y = n.dir > 0 ? Math.PI : 0;
+      n.bag.visible = false;
+      n.animate(t, dt, speed);
+      n.push();
+      continue;
+    }
     if (n.crossing) {
       if (p.x >= 7) n.dir = -1;
       if (p.x <= -7) n.dir = 1;
@@ -122,7 +165,7 @@ export function populate(
         traffic.some(
           (c) =>
             Math.abs(c.root.position.x) < 4 &&
-            Math.abs(c.root.position.z - p.z) < 10,
+            Math.abs(c.root.position.z - p.z) < (n.jay ? 4 : 10),
         );
       if (
         !wait &&
@@ -142,7 +185,7 @@ export function populate(
             x += Math.sign(p.x - q.x || 1) * dt * 1.6;
         }
         for (let o of people) {
-          if (o === n || !o.root.visible) continue;
+          if (o === n || o.dead || !o.root.visible) continue;
           let q = o.root.position;
           if (Math.abs(z - q.z) < 0.85 && Math.abs(x - q.x) < 0.52)
             x += Math.sign(x - q.x || n.dir) * dt * 0.89;
@@ -193,7 +236,8 @@ export function populate(
     avoid(focus, 3.58);
     parked.forEach((q) => avoid(q, 5));
     for (let o of traffic) if (o !== car) avoid(o.root.position, 5.64);
-    for (let n of people) if (n.root.visible) avoid(n.root.position, 3.74);
+    for (let n of people)
+      if (!n.dead && n.root.visible) avoid(n.root.position, 3.74);
     let junction = (Math.abs(dx) > 0.7 ? roads : cross).some((k) => {
       let l = Math.abs(dx) > 0.7 ? (k - p.x) * dx : (k - p.z) * dz;
       return l > 5 && l < 9;
@@ -201,6 +245,7 @@ export function populate(
     if (junction && t % 14 < 7 === Math.abs(dx) > 0.7) goal = 0;
     car.wait = goal < 0.1 ? car.wait + dt : 0;
     if (car.wait > 17 && dist(p, focus) > 35) goal = 1;
+    if (car.freeze > 0) goal = 0;
     car.v += clamp(goal - car.v, -dt * 6, dt * 2.3);
     let step = Math.min(D, dt * car.v);
     p.x += dx * step;

@@ -1,3 +1,4 @@
+import { registerCart, carts } from "./carts";
 import { streetTree, stall, streetWear } from "./market";
 import * as T from "three";
 import {
@@ -286,8 +287,8 @@ function rug(p: T.Object3D, x: number, y: number, z: number) {
       ).rotation.z = 0.785;
 }
 function cart(x: number, z: number, bread = false) {
-  let p = group(S, x, 0, z, Math.PI / 2);
-  block(x, z, 1.05, 2.65, 1.2);
+  let p = group(moving, x, 0, z, Math.PI / 2);
+  registerCart(p);
   b(p, 0, 0.713, 0, 2.59, 0.19, 1.08, "#efc487", "box", "wood");
   for (let s of [-1, 1]) {
     for (let u of [-1, 1])
@@ -347,7 +348,7 @@ function cart(x: number, z: number, bread = false) {
             let a = b(
               p,
               (l - (5 - k) / 2) * 0.122 + n * 0.016,
-              0.84 + k * 0.096 + n * 0.012,
+              0.815 + k * 0.083 + n * 0.012,
               (m - (6 - k) / 2) * 0.125 + n * 0.016,
               size,
               size,
@@ -369,7 +370,7 @@ function cart(x: number, z: number, bread = false) {
               j * 0.84 +
                 (l - (5 - k) / 2) * 0.124 +
                 0.022 * Math.sin(m + l * 2),
-              0.85 + k * 0.111 + 0.015 * Math.cos(l + k),
+              0.815 + k * 0.084 + 0.015 * Math.cos(l + k),
               (m - (6 - k) / 2) * 0.128 + 0.013 * Math.sin(l + m),
               size,
               size,
@@ -958,16 +959,16 @@ function finishMarket() {
   for (let x of [-9.49, -8.85])
     for (let j = 0; j < 7; j++)
       b(
-        S,
-        x,
+        carts[0].root,
+        -0.98,
         0.85 + j * 0.044,
-        0.98,
+        x + 9.14,
         1,
         1,
         0.93,
         "#d89743",
         "naan",
-      ).rotation.y = 1.57;
+      ).rotation.y = 0;
   for (let j = 0; j < 155; j++) {
     let x = (rand() > 0.5 ? 1 : -1) * (5.36 + rand() * 4.92);
     b(

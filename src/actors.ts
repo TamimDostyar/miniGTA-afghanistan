@@ -43,5 +43,17 @@ export function vehicle(
     materials.lamp.emissive.setScalar(on ? 4 : 0);
     light.intensity = on ? 150 : 0;
   }
-  return { root, body, paint, update, taxi, light };
+  return {
+    drift: new T.Vector3(),
+    spin: 0,
+    freeze: 0,
+    armed: false,
+    bus,
+    root,
+    body,
+    paint,
+    update,
+    taxi,
+    light,
+  };
 }
