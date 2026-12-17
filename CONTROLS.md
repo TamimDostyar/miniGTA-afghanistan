@@ -15,6 +15,7 @@
 | Esc | Pause, back or release mouse capture |
 | P | Toggle photo mode. Fly with WASD and Q/E, drag to look, scroll to zoom and press Enter to download a PNG. |
 | U | Hide or restore the HUD |
+| K | Toggle fullscreen |
 
 ## First outing
 

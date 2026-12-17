@@ -96,5 +96,6 @@ export const controls = [
   ["M / Tab", "Map / inventory"],
   ["J", "End current job"],
   ["P / U", "Photo mode / toggle HUD"],
+  ["K", "Toggle fullscreen"],
   ["Esc", "Pause or back"],
 ];

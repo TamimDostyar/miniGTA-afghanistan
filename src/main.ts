@@ -690,6 +690,14 @@ async function init() {
   onkeydown = (e) => {
     if (e.code === "Tab") e.preventDefault();
     if (e.repeat) return;
+    if (e.code === "KeyK") {
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      } else {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+      return;
+    }
     if (mode) {
       if (
         e.code === "Escape" ||
