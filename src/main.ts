@@ -307,7 +307,7 @@ async function init() {
       panel(
         "credits",
         "Kabul · 2018",
-        "<p>An original fictional district inspired by Kabul. Historical reference from Turquoise Mountain and Wikimedia Commons.</p><p>Three.js · Blender · Noto Naskh Arabic<br>Textures by Rob Tuytel, Amal Kumar, Dimitrios Savva and Rico Cilliers via Poly Haven.</p>",
+        "<p>An original fictional district inspired by Kabul. Historical reference from Turquoise Mountain and Wikimedia Commons.</p><p>Made by Tamim Dostyar</p>",
       );
       button("Back", back);
     });
