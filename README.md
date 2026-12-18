@@ -1,3 +1,6 @@
+# THE ENTIRE IDEA OF BUILDING THIS WAS TO PLAY AROUND - THIS IS NEITHER MY PERSONAL PROJECT, NOR ITS SOMETHING I SPENT A LOT OF TIME. I UNDERSTAND GAME DEVELOPMENT REQUIRES DIFFERENT TECH STACKS. THANKS! 
+
+
 # Kabul 2018 — Streets of Afghanistan
 
 A playable 3D desktop browser game about a late afternoon in a fictional Kabul neighborhood. Walk from the naan counter to the fruit cart, earn fares, take deliveries or cross the river. Includes locally stored speech and traffic audio. Vehicle strikes can cause non-graphic pedestrian deaths.
